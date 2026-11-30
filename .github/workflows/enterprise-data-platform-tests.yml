@@ -1,0 +1,29 @@
+name: Enterprise Data Platform Tests
+
+on:
+  push:
+    paths:
+      - "learning/project_02_enterprise_data_platform/**"
+      - ".github/workflows/enterprise-data-platform-tests.yml"
+  pull_request:
+    paths:
+      - "learning/project_02_enterprise_data_platform/**"
+      - ".github/workflows/enterprise-data-platform-tests.yml"
+
+jobs:
+  unit-and-integration-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: learning/project_02_enterprise_data_platform
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
