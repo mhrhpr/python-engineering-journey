@@ -1,0 +1,17 @@
+# Local environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Local database and runtime output
+data/processed/
+*.sqlite
+*.sqlite3
+*.db
+*.log
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example

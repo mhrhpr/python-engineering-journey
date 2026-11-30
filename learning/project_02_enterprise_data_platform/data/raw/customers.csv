@@ -1,0 +1,5 @@
+customer_id,customer_name,segment,region,updated_at
+C-1001,Northstar Medical,Distributor,Berlin,2026-10-01T08:30:00Z
+C-1002,Elbe Health Group,Healthcare,Hamburg,2026-10-01T09:15:00Z
+C-1003,Rhine Clinic Network,Healthcare,Cologne,2026-10-02T10:00:00Z
+C-1004,Spree Equipment,Distributor,Berlin,2026-10-02T11:45:00Z

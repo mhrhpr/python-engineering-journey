@@ -1,0 +1,6 @@
+[project]
+name = "omind-enterprise-data-platform"
+version = "0.1.0"
+description = "Documented ERP-style data integration and analytics engineering portfolio project"
+requires-python = ">=3.12"
+dependencies = []
