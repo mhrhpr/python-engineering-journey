@@ -108,6 +108,56 @@ class EnterprisePipelineTests(unittest.TestCase):
         finally:
             connection.close()
 
+    def test_only_newer_source_versions_update_existing_orders(self) -> None:
+        run_pipeline(self.data_dir, self.database_path)
+
+        # O-1 is newer and should update; O-2 is older and must not overwrite
+        # the already stored source version, even though its amount is different.
+        self._write_csv(
+            "orders.csv",
+            [
+                "order_id", "customer_id", "order_date", "status",
+                "amount", "currency", "updated_at",
+            ],
+            [
+                ["O-1", "C-1", "2026-10-02", "completed", "150.00", "EUR", "2026-10-04T08:00:00Z"],
+                ["O-2", "C-2", "2026-10-03", "pending", "999.00", "EUR", "2026-09-01T08:00:00Z"],
+            ],
+        )
+        run_pipeline(self.data_dir, self.database_path)
+
+        connection = connect(self.database_path)
+        try:
+            amounts = {
+                row["order_id"]: row["amount_cents"]
+                for row in connection.execute(
+                    "SELECT order_id, amount_cents FROM fact_order"
+                )
+            }
+            self.assertEqual(amounts["O-1"], 15000)
+            self.assertEqual(amounts["O-2"], 0)
+        finally:
+            connection.close()
+
+    def test_quality_issues_keep_original_source_line_numbers(self) -> None:
+        run_pipeline(self.data_dir, self.database_path)
+
+        connection = connect(self.database_path)
+        try:
+            issue_rows = connection.execute(
+                """
+                SELECT record_id, source_row_number
+                FROM data_quality_issues
+                ORDER BY record_id
+                """
+            ).fetchall()
+            self.assertEqual(
+                [(row["record_id"], row["source_row_number"]) for row in issue_rows],
+                [("O-3", 4), ("O-4", 5)],
+            )
+        finally:
+            connection.close()
+
 
 if __name__ == "__main__":
     unittest.main()
